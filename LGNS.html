@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Origin LGNS Staking Calculator</title>
+
+  <style>
+    /* ---------- Theme ---------- */
+    :root {
+      --bg: #0b0f12;
+      --panel: #14181d;
+      --card: #1b1f25;
+      --accent: #ff5c7a;
+      --text: #e9f0f5;
+      --muted: #9ba4af;
+      --success: #28d67a;
+      --glass: rgba(255, 255, 255, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Poppins", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Layout ---------- */
+    .wrap {
+      max-width: 900px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    header h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 0.3rem;
+    }
+
+    header p {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+      transition: all 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(255, 92, 122, 0.15);
+    }
+
+    .btn {
+      display: inline-block;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: #ff7390;
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn.secondary:hover {
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      margin: 28px 0 10px;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .result-item {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .metric {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .profit {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-top: 6px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 26px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 14px;
+    }
+
+    /* ---------- Mobile ---------- */
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.5rem;
+      }
+      input {
+        font-size: 1rem;
+      }
+      .btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>💠 Origin LGNS Staking Calculator</h1>
+      <p>Live LGNS profit estimator — optimized for mobile & desktop</p>
+    </header>
+
+    <!-- Input Panels -->
+    <div class="grid">
+      <div class="card">
+        <label>APY (%)</label>
+        <input id="apy" type="number" step="0.0001" value="1230.055" />
+        <label style="margin-top:10px;">LGNS Balance</label>
+        <input id="balance" type="number" step="0.0001" value="10" />
+        <label style="margin-top:10px;">Staking Duration (Days)</label>
+        <input id="days" type="number" min="1" max="9999" value="30" />
+      </div>
+
+      <div class="card">
+        <label>LGNS Price (USD)</label>
+        <input id="price" type="number" step="0.0001" value="11.00" />
+        <label style="margin-top:10px;">USD → INR Rate</label>
+        <input id="fx" type="number" step="0.01" value="88.0" />
+
+        <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn primary" id="computeBtn">Compute</button>
+          <button class="btn secondary" id="fetchPrice">Live Price</button>
+          <button class="btn secondary" id="fetchFx">Live FX</button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">🎯 Next Reward Yield</h3>
+    <div class="card" style="text-align:center;">
+      <p><strong id="nextYield">0.000000%</strong> per reward cycle</p>
+      <p class="metric" id="nextLgns">0.000000 LGNS</p>
+    </div>
+
+    <h3 class="section-title">📊 Results</h3>
+    <div class="result-grid">
+      <!-- Initial Portfolio -->
+      <div class="result-item">
+        <h4>📥 Initial Portfolio</h4>
+        <p><b>Initial LGNS:</b></p>
+        <div class="metric" id="outInitial">0.0000</div>
+        <p><b>Initial Value (USD):</b></p>
+        <div class="metric" id="outInitialUSD">$0.00</div>
+        <p><b>Initial Value (INR):</b></p>
+        <div class="metric" id="outInitialINR">₹0.00</div>
+      </div>
+
+      <!-- Final Portfolio -->
+      <div class="result-item">
+        <h4>📈 Final Portfolio</h4>
+        <p><b>Final LGNS:</b></p>
+        <div class="metric" id="outFinal">0.0000</div>
+        <p><b>Estimated Return (LGNS):</b></p>
+        <div class="metric" id="outReturn">0.0000</div>
+        <p><b>Total Value (USD):</b></p>
+        <div class="metric" id="outUSD">$0.00</div>
+        <p><b>Total Value (INR):</b></p>
+        <div class="metric" id="outINR">₹0.00</div>
+
+        <hr style="margin:12px 0; border-color:rgba(255,255,255,0.1)">
+        <p><b>💹 Net Profit:</b></p>
+        <div class="profit" id="outProfitUSD">$0.00</div>
+        <div class="profit" id="outProfitINR">₹0.00</div>
+      </div>
+    </div>
+
+    <footer>
+      ⚡ Powered by Origin LGNS — Mobile Optimized • Responsive • Live API Ready
+    </footer>
+  </div>
+
+  <script>
+    const fmt = (v, d=4) => isFinite(v) ? Number(v).toLocaleString(undefined, {minimumFractionDigits:d, maximumFractionDigits:d}) : '0.0000';
+    const fmtMoney = v => isFinite(v) ? '$' + Number(v).toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2}) : '$0.00';
+    const fmtINR = v => isFinite(v) ? '₹' + Number(v).toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2}) : '₹0.00';
+
+    function compute() {
+      const apy = parseFloat(document.getElementById('apy').value) || 0;
+      const initial = parseFloat(document.getElementById('balance').value) || 0;
+      const price = parseFloat(document.getElementById('price').value) || 0;
+      const days = parseInt(document.getElementById('days').value) || 0;
+      const usdToInr = parseFloat(document.getElementById('fx').value) || 1;
+
+      const apyDec = apy / 100;
+      const dailyRate = Math.pow(1 + apyDec, 1 / 365) - 1;
+      const finalBal = initial * Math.pow(1 + dailyRate, days);
+      const estReturn = finalBal - initial;
+      const rebaseRate = Math.pow(1 + apyDec, 1 / 1095) - 1;
+      const nextYield = rebaseRate * 100;
+      const nextReward = initial * rebaseRate;
+
+      const initialUSD = initial * price;
+      const initialINR = initialUSD * usdToInr;
+      const totalUSD = finalBal * price;
+      const totalINR = totalUSD * usdToInr;
+      const profitUSD = totalUSD - initialUSD;
+      const profitINR = totalINR - initialINR;
+
+      // Next reward
+      document.getElementById('nextYield').innerText = nextYield.toFixed(6) + '%';
+      document.getElementById('nextLgns').innerText = fmt(nextReward, 6);
+
+      // Initial Portfolio
+      document.getElementById('outInitial').innerText = fmt(initial, 4);
+      document.getElementById('outInitialUSD').innerText = fmtMoney(initialUSD);
+      document.getElementById('outInitialINR').innerText = fmtINR(initialINR);
+
+      // Final Portfolio
+      document.getElementById('outFinal').innerText = fmt(finalBal, 4);
+      document.getElementById('outReturn').innerText = fmt(estReturn, 4);
+      document.getElementById('outUSD').innerText = fmtMoney(totalUSD);
+      document.getElementById('outINR').innerText = fmtINR(totalINR);
+
+      // Net Profit
+      document.getElementById('outProfitUSD').innerText = fmtMoney(profitUSD);
+      document.getElementById('outProfitINR').innerText = fmtINR(profitINR);
+    }
+
+    // Live price fetch
+    document.getElementById('fetchPrice').addEventListener('click', async () => {
+      const btn = document.getElementById('fetchPrice');
+      btn.innerText = 'Loading...';
+      btn.disabled = true;
+      try {
+        const resp = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=origin-lgns&vs_currencies=usd');
+        const data = await resp.json();
+        const p = data['origin-lgns']?.usd;
+        if (p) {
+          document.getElementById('price').value = p;
+          compute();
+        } else alert('No LGNS price found.');
+      } catch (e) { alert('Fetch failed: ' + e.message); }
+      btn.disabled = false;
+      btn.innerText = 'Live Price';
+    });
+
+    // FX fetch
+    document.getElementById('fetchFx').addEventListener('click', async () => {
+      const btn = document.getElementById('fetchFx');
+      btn.innerText = 'Loading...';
+      btn.disabled = true;
+      try {
+        const resp = await fetch('https://api.exchangerate.host/latest?base=USD&symbols=INR');
+        const j = await resp.json();
+        if (j?.rates?.INR) {
+          document.getElementById('fx').value = j.rates.INR;
+          compute();
+        }
+      } catch (e) { alert('FX fetch error: ' + e.message); }
+      btn.disabled = false;
+      btn.innerText = 'Live FX';
+    });
+
+    ['apy','balance','price','days','fx'].forEach(id => document.getElementById(id).addEventListener('input', compute));
+    document.getElementById('computeBtn').addEventListener('click', compute);
+    compute();
+  </script>
+</body>
+</html>
